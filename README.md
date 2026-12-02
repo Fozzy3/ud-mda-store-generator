@@ -1,90 +1,65 @@
-# Generador de Tiendas web
+<p align="center"><img src="docs/assets/banner.svg" width="100%" alt="Store Generator: Model-driven landing pages from XML, XSD and XSLT"></p>
 
-Prototipo para la creación automática de tiendas personalizados basado en las metodologías MDA y MDE.
+A prototype that generates simple web pages from a model, following the MDA and MDE approach. It was built in July 2024 by students of Advanced Software Trends (Tendencias Avanzadas de Software) at Universidad Distrital Francisco José de Caldas. The original README calls the output "stores"; the metamodel itself describes a blog-style landing page.
 
-## Requisitos Previos
+> **Status:** finished in 2024. Kept as an archive; not maintained.
 
-- Visual Studio Code
-- Node.js
-- Python 3.9 o superior
+## What it does
 
-## Instalación en Windows
+- Defines the page metamodel as an XML Schema: header with social links, navbar with logo and pages, main area with a featured post, a list of posts and a contact block, and a footer.
+- **Form** page: you choose the parts of the page, the app builds the XML model in the browser with `xmlbuilder2` and sends it to the server.
+- **Upload XML** page: you upload an XML model you wrote by hand and see whether it is valid.
+- The FastAPI server validates the model against the XSD, transforms it to HTML with XSLT, and packs a `.zip` with `index.html`, CSS and icons. The form shows a download link for it.
+- Validation errors from the schema come back to the user as a message.
 
-1. Clona este repositorio.
-2. Navega al directorio del proyecto.
-3. Asegúrate de tener Python 3.9 o superior instalado.
-4. Abre el proyecto en Visual Studio Code.
-5. Abre la terminal de Visual Studio Code.
-6. Ubícate en la ruta `//server`.
-7. Ejecuta los siguientes comandos uno por uno:
-    ```sh
-    python3 -m venv venv
-    .\venv\Scripts\activate
-    pip install -r .\requirements.txt
-    hypercorn main:app --bind 0.0.0.0:8000
-    ```
-8. Abre otra terminal, ubícate en la ruta `//client` y ejecuta:
-    ```sh
-    npm install
-    npm start
-    ```
-    Esto debería abrir el navegador automáticamente en `localhost:3000`. Si no, ábrelo manualmente.
+```mermaid
+flowchart LR
+  F["React form or XML upload"] -- "POST /validate_xml" --> V["FastAPI: validate with XSD"]
+  V --> T["Transform with XSLT"]
+  T --> Z["ZIP: index.html + CSS + icons"]
+  Z -- "GET /download/{name}" --> F
+```
 
-## Funcionalidades
+## Stack
 
-En la aplicación encontrarás tres pestañas:
+| Part | Tools |
+|---|---|
+| Client | React 18 (Create React App), React Router, React Bootstrap, Axios, xmlbuilder2 |
+| Server | Python, FastAPI, Hypercorn, lxml (XSD validation and XSLT) |
 
-1. **Upload File**: Carga un archivo `.xml` para validar su estructura con el XSD.
-2. **Form XSD**: Selecciona los componentes para tu página web, valida con el metamodelo y genera la página descargable en un archivo `.zip`.
+## Run it
 
-## Estructura de la tienda
+Untested since 2024. Steps from the original README (Windows, Python 3.9 or newer).
 
-- **Header**
-    - Logo
-    - Enlace
-    - Barra de búsqueda
-- **Columna Principal**
-    - Contenido
-        - Título
-        - Imagen
-        - Texto
-        - Autor
-        - Fecha
-- **Barra Lateral**
-    - Menú
-- **Footer**
-    - Texto
-    - Enlace
-    - Logo
+```bash
+# server, http://localhost:8000
+cd server
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+hypercorn main:app --bind 0.0.0.0:8000
 
-## Comandos de npm
+# client, http://localhost:3000
+cd client
+npm install
+npm start
+```
 
-- `npm start`: Ejecuta la app en modo de desarrollo.
-- `npm test`: Lanza el test runner.
-- `npm run build`: Construye la app para producción.
-- `npm run eject`: Copia todas las configuraciones para personalización.
+## Structure
 
-## Plantillas Disponibles
+```
+client/                   React app
+  src/components/         landing page, form, XML upload, navbar
+  src/db/posts.js         sample posts offered in the form
+  XML DE PRUEBA.XML       sample model
+server/
+  main.py                 FastAPI app: /validate_xml and /download
+  resources/xsd0.1.xsd    metamodel used for validation
+  resources/transform.xslt XML to HTML transformation
+  resources/css, assets   styles and icons packed into the ZIP
+  blog.xsd                another version of the metamodel
+```
 
-- Header
-- Imagen de la tienda
-- Contenido de la tienda
+## Credits
 
-## Construido con
-
-- [Python](https://www.python.org/) - Lenguaje de programación
-- [Node.js](https://nodejs.org/) - Entorno de ejecución de JavaScript
-- [ROME](https://rometools.github.io/rome/) - Generación de RSS
-
-## Documentación
-
-Consulta la documentación para más detalles sobre el uso y desarrollo del proyecto.
-
-## Versión
-
-Versión 1.0
-
-## Autores
-
-Estudiantes del grupo Tendencias Avanzadas de Software
-
+Carlos Mora, Steven Espejo and diegobauto (names from the commit history).
